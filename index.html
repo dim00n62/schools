@@ -397,31 +397,74 @@
         .article-content table {
             width: 100%;
             border-collapse: collapse;
-            margin: 16px 0;
+            margin: 24px 0;
             border: 1px solid var(--border);
             border-radius: 6px;
             overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .article-content thead {
+            background: var(--primary);
         }
 
         .article-content th {
             background: var(--primary);
             color: white;
-            padding: 12px;
+            padding: 14px;
             text-align: left;
             font-weight: 600;
+            border: none;
+            border-right: 1px solid rgba(255,255,255,0.2);
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .article-content th:last-child {
+            border-right: none;
         }
 
         .article-content td {
-            padding: 12px;
+            padding: 14px;
             border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            font-size: 14px;
         }
 
-        .article-content tr:last-child td {
+        .article-content td:last-child {
+            border-right: none;
+        }
+
+        .article-content tbody tr:last-child td {
             border-bottom: none;
         }
 
-        .article-content tr:nth-child(even) {
+        .article-content tbody tr:nth-child(odd) {
+            background: #fafbfc;
+        }
+
+        .article-content tbody tr:nth-child(even) {
+            background: white;
+        }
+
+        .article-content tbody tr:hover {
             background: var(--bg-light);
+            transition: background-color 0.2s;
+        }
+
+        /* Responsive table */
+        @media (max-width: 768px) {
+            .article-content table {
+                font-size: 12px;
+                display: block;
+                overflow-x: auto;
+            }
+
+            .article-content td,
+            .article-content th {
+                padding: 8px;
+            }
         }
 
         /* Empty state */
@@ -511,10 +554,12 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/markdown-it@13.0.1/dist/markdown-it.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-table-of-contents@3.4.4/dist/markdown-it-table-of-contents.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Oktavilla/markdown-it-table-plugin@master/markdown-it-table-plugin.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.8.0/highlight.min.js"></script>
     
     <script>
-        // Инициализируем markdown-it
+        // Инициализируем markdown-it с поддержкой таблиц
         const md = window.markdownit({
             html: false,
             linkify: true,
@@ -529,6 +574,9 @@
                 return '';
             }
         });
+        
+        // Включаем плагин для таблиц
+        md.enable('table');
 
         // State
         const state = {
@@ -634,7 +682,13 @@
         // Render article
         function renderArticle(item) {
             const container = document.getElementById('articleContainer');
-            const htmlContent = md.render(item.content || '');
+            
+            // Обрабатываем контент для таблиц
+            let processedContent = item.content || '';
+            
+            // Убеждаемся что markdown таблицы правильно отформатированы
+            // md.render уже поддерживает таблицы благодаря конфигурации
+            const htmlContent = md.render(processedContent);
 
             container.innerHTML = `
                 <div class="article-header">
@@ -653,6 +707,14 @@
             document.querySelectorAll('pre code').forEach(el => {
                 hljs.highlightElement(el);
             });
+
+            // Добавляем scroll обработчик для активных элементов
+            setTimeout(() => {
+                const firstTable = container.querySelector('table');
+                if (firstTable) {
+                    firstTable.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }, 100);
         }
 
         // Search
