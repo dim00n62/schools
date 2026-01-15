@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ООП ООО ФГОС - Полная программа</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.8.0/styles/atom-one-light.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #dbeafe;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --border: #e5e7eb;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --bg: #ffffff;
+            --bg-light: #f9fafb;
+            --bg-hover: #f3f4f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: var(--bg-light);
+            color: var(--text);
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-bottom: 3px solid var(--warning);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        /* Content area */
+        .content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            gap: 1px;
+            background: var(--border);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--bg);
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Search box */
+        .search-box {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 100;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Tree */
+        .tree-item {
+            user-select: none;
+        }
+
+        .tree-content {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-left: 3px solid transparent;
+            gap: 6px;
+        }
+
+        .tree-content:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .tree-content.active {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tree-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 12px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .tree-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .tree-toggle:hover {
+            color: var(--text);
+        }
+
+        .tree-label {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tree-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 35px;
+            flex-shrink: 0;
+        }
+
+        .tree-title {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tree-children {
+            max-height: 1000vh;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .tree-children.collapsed {
+            max-height: 0;
+        }
+
+        .level-0 { padding-left: 0; }
+        .level-1 { padding-left: 24px; }
+        .level-2 { padding-left: 48px; }
+        .level-3 { padding-left: 72px; }
+
+        /* Main article */
+        .article {
+            flex: 1;
+            background: var(--bg);
+            overflow-y: auto;
+            padding: 40px 50px;
+        }
+
+        .article::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .article::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        .article::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        /* Article header */
+        .article-header {
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 30px;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .article-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .article-page {
+            font-size: 13px;
+            color: var(--text-light);
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .article-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+            margin: 15px 0 0 0;
+            letter-spacing: -0.5px;
+        }
+
+        /* Markdown content */
+        .article-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .article-content h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 40px 0 20px 0;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .article-content h1:first-child {
+            margin-top: 0;
+        }
+
+        .article-content h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 32px 0 16px 0;
+            color: var(--primary);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        .article-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 24px 0 12px 0;
+            color: var(--text);
+        }
+
+        .article-content h4,
+        .article-content h5,
+        .article-content h6 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 16px 0 8px 0;
+            color: var(--text);
+        }
+
+        .article-content p {
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        .article-content ul,
+        .article-content ol {
+            margin: 16px 0 16px 32px;
+        }
+
+        .article-content li {
+            margin-bottom: 8px;
+            text-align: justify;
+        }
+
+        .article-content strong,
+        .article-content b {
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .article-content em,
+        .article-content i {
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        .article-content code {
+            background: var(--bg-light);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--warning);
+        }
+
+        .article-content pre {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 16px 0;
+            border-left: 3px solid var(--primary);
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .article-content blockquote {
+            border-left: 4px solid var(--primary-light);
+            margin: 16px 0;
+            padding: 12px 16px;
+            background: var(--bg-light);
+            color: var(--text-light);
+            font-style: italic;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .article-content a {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--primary);
+            transition: all 0.2s;
+        }
+
+        .article-content a:hover {
+            color: var(--primary-dark);
+            border-bottom-style: solid;
+        }
+
+        .article-content hr {
+            margin: 32px 0;
+            border: none;
+            border-top: 2px solid var(--border);
+        }
+
+        .article-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .article-content th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .article-content td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .article-content tr:last-child td {
+            border-bottom: none;
+        }
+
+        .article-content tr:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            padding: 12px 50px 0;
+            font-size: 13px;
+            color: var(--text-light);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb span {
+            display: inline-block;
+            margin: 0 8px;
+        }
+
+        .breadcrumb span:first-child {
+            margin-left: 0;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 280px;
+            }
+
+            .article {
+                padding: 24px 32px;
+            }
+
+            .article-title {
+                font-size: 24px;
+            }
+
+            .article-content h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Основная образовательная программа ООО</h1>
+            <p>ГБОУ Школа № 1440 | 2025-2026 учебный год</p>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Поиск по разделам...">
+                </div>
+                <div id="treeContainer"></div>
+            </div>
+
+            <div class="article">
+                <div id="articleContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>Выберите раздел в левой панели</p>
+                        <p style="font-size: 13px; color: #9ca3af;">Нажмите на любой пункт оглавления</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it@13.0.1/dist/markdown-it.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.8.0/highlight.min.js"></script>
+    
+    <script>
+        // Инициализируем markdown-it
+        const md = window.markdownit({
+            html: false,
+            linkify: true,
+            typographer: true,
+            breaks: true,
+            highlight: function (str, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(str, { language: lang }).value;
+                    } catch (__) {}
+                }
+                return '';
+            }
+        });
+
+        // State
+        const state = {
+            data: null,
+            currentItem: null,
+            expandedItems: new Set(['sec-1', 'sec-2', 'sec-3']),
+            searchTerm: '',
+            breadcrumb: []
+        };
+
+        // Load data
+        async function loadData() {
+            try {
+                const response = await fetch('document_tree_final.json');
+                if (!response.ok) throw new Error('Failed to load');
+                state.data = await response.json();
+                renderTree();
+            } catch (error) {
+                console.error(error);
+                document.getElementById('treeContainer').innerHTML =
+                    `<div style="padding: 20px; color: #dc2626;">
+                        <strong>⚠️ Ошибка загрузки</strong>
+                        <p style="font-size: 12px; margin-top: 8px;">${error.message}</p>
+                    </div>`;
+            }
+        }
+
+        // Render tree
+        function renderTree() {
+            const container = document.getElementById('treeContainer');
+            if (!state.data?.tree) return;
+            container.innerHTML = renderItems(state.data.tree, 0);
+            setupEvents();
+        }
+
+        // Render tree items
+        function renderItems(items, level) {
+            return items.map(item => {
+                const hasChildren = item.children?.length > 0;
+                const isExpanded = state.expandedItems.has(item.id);
+                const isActive = state.currentItem?.id === item.id;
+                
+                if (state.searchTerm) {
+                    const matches = item.number.includes(state.searchTerm) || 
+                                   item.title.toLowerCase().includes(state.searchTerm.toLowerCase());
+                    if (!matches) return '';
+                }
+
+                return `
+                    <div class="tree-item" data-id="${item.id}">
+                        <div class="tree-content level-${level} ${isActive ? 'active' : ''}" onclick="selectItem('${item.id}')">
+                            ${hasChildren ? `
+                                <button class="tree-toggle ${isExpanded ? '' : 'collapsed'}" 
+                                        onclick="toggleNode('${item.id}'); event.stopPropagation();">▼</button>
+                            ` : '<div style="width: 20px;"></div>'}
+                            <div class="tree-label">
+                                <div class="tree-number">${item.number}</div>
+                                <div class="tree-title">${escapeHtml(item.title)}</div>
+                            </div>
+                        </div>
+                        ${hasChildren ? `
+                            <div class="tree-children ${isExpanded ? '' : 'collapsed'}">
+                                ${renderItems(item.children, level + 1)}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Select item
+        function selectItem(itemId) {
+            const item = findItem(state.data.tree, itemId);
+            if (item) {
+                state.currentItem = item;
+                renderArticle(item);
+                renderTree();
+            }
+        }
+
+        // Toggle node
+        function toggleNode(itemId) {
+            if (state.expandedItems.has(itemId)) {
+                state.expandedItems.delete(itemId);
+            } else {
+                state.expandedItems.add(itemId);
+            }
+            renderTree();
+        }
+
+        // Find item
+        function findItem(items, id) {
+            for (let item of items) {
+                if (item.id === id) return item;
+                if (item.children) {
+                    const found = findItem(item.children, id);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // Render article
+        function renderArticle(item) {
+            const container = document.getElementById('articleContainer');
+            const htmlContent = md.render(item.content || '');
+
+            container.innerHTML = `
+                <div class="article-header">
+                    <div class="article-meta">
+                        <div>
+                            <span class="article-number">${escapeHtml(item.number)}</span>
+                            <h1 class="article-title">${escapeHtml(item.title)}</h1>
+                        </div>
+                        <div class="article-page">📄 Стр. ${item.page}</div>
+                    </div>
+                </div>
+                <div class="article-content">${htmlContent}</div>
+            `;
+
+            // Highlight code blocks
+            document.querySelectorAll('pre code').forEach(el => {
+                hljs.highlightElement(el);
+            });
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            state.searchTerm = e.target.value;
+            renderTree();
+        });
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Setup events
+        function setupEvents() {}
+
+        // Init
+        loadData();
+    </script>
+</body>
+</html>
